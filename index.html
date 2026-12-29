@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en" data-board="green">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BobLabs — Behind-the-Scenes Documentary Class</title>
+  <meta name="description" content="Interactive 6-chapter classroom walkthrough of the real BobLabs architecture across Planning, Frontend, Backend, Database/Storage, Hosting/Deploy, and Smart Planning takeaways." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       SWITCHABLE CLASSROOM BOARD THEMES (Green / Black / White)
+       High-contrast button tokens prevent bleaching on every theme.
+       ============================================================ */
+    :root {
+      --font-chalk: "Caveat", "Patrick Hand", "Segoe Print", cursive;
+      --font-hand: "Patrick Hand", "Inter", system-ui, sans-serif;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    html[data-board="green"] {
+      --board-bg: #173526;
+      --board-surface: #1e4330;
+      --board-surface-alt: #132c1f;
+      --board-frame: #5c3a21;
+      --board-frame-light: #7c4f2d;
+      --chalk-ink: #f4f7f2;
+      --chalk-muted: #c8d8cc;
+      --chalk-dim: #9ab3a1;
+      --chalk-border: rgba(244, 247, 242, 0.22);
+      --chalk-border-strong: rgba(244, 247, 242, 0.42);
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.16);
+      --accent-ink: #111812;
+      --accent-secondary: #7dd3fc;
+      --btn-bg: #25503a;
+      --btn-hover: #2f6448;
+      --btn-ink: #f8faf8;
+      --btn-border: rgba(244, 247, 242, 0.35);
+      --badge-mp3-bg: #15803d;
+      --badge-mp3-ink: #f0fdf4;
+      --badge-tts-bg: #a16207;
+      --badge-tts-ink: #fefce8;
+      --subtitle-bg: rgba(11, 25, 18, 0.92);
+      --subtitle-ink: #fefce8;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      --grid-dot: rgba(255, 255, 255, 0.045);
+      --pro-ink: #86efac;
+      --con-ink: #fca5a5;
+    }
+
+    html[data-board="black"] {
+      --board-bg: #0f1115;
+      --board-surface: #181b22;
+      --board-surface-alt: #0b0d10;
+      --board-frame: #272b33;
+      --board-frame-light: #3a404c;
+      --chalk-ink: #f8fafc;
+      --chalk-muted: #cbd5e1;
+      --chalk-dim: #94a3b8;
+      --chalk-border: rgba(248, 250, 252, 0.18);
+      --chalk-border-strong: rgba(248, 250, 252, 0.38);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-ink: #07131d;
+      --accent-secondary: #fde047;
+      --btn-bg: #232834;
+      --btn-hover: #2f3646;
+      --btn-ink: #f8fafc;
+      --btn-border: rgba(248, 250, 252, 0.32);
+      --badge-mp3-bg: #166534;
+      --badge-mp3-ink: #ecfdf5;
+      --badge-tts-bg: #92400e;
+      --badge-tts-ink: #fffbeb;
+      --subtitle-bg: rgba(7, 9, 12, 0.94);
+      --subtitle-ink: #f8fafc;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      --grid-dot: rgba(255, 255, 255, 0.04);
+      --pro-ink: #6ee7b7;
+      --con-ink: #fda4af;
+    }
+
+    html[data-board="white"] {
+      --board-bg: #f4f6f9;
+      --board-surface: #ffffff;
+      --board-surface-alt: #e8edf3;
+      --board-frame: #64748b;
+      --board-frame-light: #94a3b8;
+      --chalk-ink: #0f172a;
+      --chalk-muted: #334155;
+      --chalk-dim: #475569;
+      --chalk-border: rgba(15, 23, 42, 0.16);
+      --chalk-border-strong: rgba(15, 23, 42, 0.32);
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --accent-ink: #ffffff;
+      --accent-secondary: #0f766e;
+      --btn-bg: #e2e8f0;
+      --btn-hover: #cbd5e1;
+      --btn-ink: #0f172a;
+      --btn-border: #64748b;
+      --badge-mp3-bg: #166534;
+      --badge-mp3-ink: #ffffff;
+      --badge-tts-bg: #b45309;
+      --badge-tts-ink: #ffffff;
+      --subtitle-bg: rgba(15, 23, 42, 0.94);
+      --subtitle-ink: #f8fafc;
+      --shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+      --grid-dot: rgba(15, 23, 42, 0.055);
+      --pro-ink: #15803d;
+      --con-ink: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--board-bg);
+      background-image: radial-gradient(var(--grid-dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--chalk-ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, select {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .board-frame {
+      min-height: 100vh;
+      padding: 14px;
+      background:
+        linear-gradient(135deg, var(--board-frame-light), var(--board-frame));
+    }
+
+    .classroom {
+      max-width: 1220px;
+      margin: 0 auto;
+      background: var(--board-bg);
+      border: 2px solid var(--chalk-border-strong);
+      border-radius: 18px;
+      padding: 20px 22px 150px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 2px dashed var(--chalk-border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .title {
+      font-family: var(--font-chalk);
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      line-height: 1.02;
+      margin: 0;
+      letter-spacing: 0.01em;
+      color: var(--chalk-ink);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      background: var(--board-surface-alt);
+      border: 1.5px solid var(--chalk-border-strong);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .theme-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--chalk-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--chalk-ink);
+      background: var(--board-surface);
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    /* High-contrast general buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--btn-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent);
+      filter: brightness(0.92);
+      border-color: var(--chalk-ink);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-mp3 {
+      background: var(--badge-mp3-bg);
+      color: var(--badge-mp3-ink);
+    }
+
+    .badge-tts {
+      background: var(--badge-tts-bg);
+      color: var(--badge-tts-ink);
+    }
+
+    /* 6-Step Animated Flow Strip */
+    .flow-wrap {
+      margin-top: 20px;
+    }
+
+    .flow-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--chalk-dim);
+    }
+
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 22px;
+      position: relative;
+      align-items: stretch;
+    }
+
+    .step-card {
+      position: relative;
+      text-align: left;
+      background: var(--board-surface);
+      border: 1.5px solid var(--chalk-border);
+      border-radius: var(--radius);
+      padding: 13px 12px;
+      color: var(--chalk-ink);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .step-card.active {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Animated flow arrow between cards */
+    .step-card:not(:last-child)::after {
+      content: "➜";
+      position: absolute;
+      right: -19px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: var(--accent);
+      font-weight: 700;
+      animation: arrowPulse 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% { opacity: 0.45; transform: translateY(-50%) translateX(0); }
+      50% { opacity: 1; transform: translateY(-50%) translateX(3px); }
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .step-name {
+      font-family: var(--font-chalk);
+      font-size: 1.28rem;
+      line-height: 1.05;
+      color: var(--chalk-ink);
+    }
+
+    .step-mini {
+      font-size: 11.5px;
+      color: var(--chalk-muted);
+      line-height: 1.35;
+    }
+
+    /* Main Stage */
+    .stage {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--board-surface);
+      border: 1.5px solid var(--chalk-border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .chapter-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chapter-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .chapter-title {
+      font-family: var(--font-chalk);
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+      line-height: 1.05;
+      margin: 4px 0 8px;
+      color: var(--chalk-ink);
+    }
+
+    .chapter-lead {
+      margin: 0 0 18px;
+      font-size: 15px;
+      color: var(--chalk-muted);
+    }
+
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fact-box {
+      background: var(--board-surface-alt);
+      border: 1px dashed var(--chalk-border-strong);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+    }
+
+    .fact-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-secondary);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .fact-val {
+      font-size: 13.5px;
+      color: var(--chalk-ink);
+      margin: 0;
+    }
+
+    .fact-val code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--board-surface);
+      border: 1px solid var(--chalk-border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--accent);
+    }
+
+    /* Visual Blackboard Diagram */
+    .diagram-title {
+      font-family: var(--font-chalk);
+      font-size: 1.55rem;
+      margin: 0 0 12px;
+      color: var(--chalk-ink);
+    }
+
+    .diagram-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diag-node {
+      background: var(--board-surface-alt);
+      border: 1.5px solid var(--chalk-border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .diag-node strong {
+      font-size: 13.5px;
+      display: block;
+      color: var(--chalk-ink);
+    }
+
+    .diag-node span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--chalk-dim);
+    }
+
+    .diag-arrow {
+      text-align: center;
+      color: var(--accent);
+      font-size: 16px;
+      line-height: 1;
+      animation: arrowDown 1.6s ease-in-out infinite;
+    }
+
+    @keyframes arrowDown {
+      0%, 100% { opacity: 0.45; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(3px); }
+    }
+
+    .why-box {
+      margin-top: 16px;
+      padding: 13px 14px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .why-box strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .why-box p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--chalk-ink);
+    }
+
+    /* Sticky Bottom Player + Live Subtitles */
+    .player-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 10px 14px 14px;
+      pointer-events: none;
+    }
+
+    .player-inner {
+      pointer-events: auto;
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--subtitle-bg);
+      color: var(--subtitle-ink);
+      border: 1.5px solid var(--chalk-border-strong);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .subtitle-bar {
+      font-family: var(--font-hand);
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      line-height: 1.35;
+      color: var(--subtitle-ink);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-height: 36px;
+    }
+
+    .sub-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: #facc15;
+      color: #111827;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* High-contrast dock buttons (always dark backdrop) */
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      background: #1f2937;
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dock-btn:hover:not(:disabled) {
+      background: #374151;
+      border-color: #facc15;
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .dock-btn-play {
+      background: #facc15;
+      color: #111827;
+      border-color: #facc15;
+      min-width: 96px;
+    }
+
+    .dock-btn-play:hover:not(:disabled) {
+      background: #eab308;
+      border-color: #ffffff;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #facc15;
+      transition: width 0.15s linear;
+    }
+
+    .time-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #e5e7eb;
+      white-space: nowrap;
+    }
+
+    .speed-select {
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Drawers / Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: stretch;
+      justify-content: flex-end;
+    }
+
+    .overlay.open { display: flex; }
+
+    .drawer {
+      width: min(560px, 100vw);
+      background: var(--board-surface);
+      color: var(--chalk-ink);
+      border-left: 2px solid var(--chalk-border-strong);
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: -14px 0 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-wrap {
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal {
+      width: min(1040px, 100%);
+      max-height: 88vh;
+      background: var(--board-surface);
+      color: var(--chalk-ink);
+      border: 2px solid var(--chalk-border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed var(--chalk-border);
+    }
+
+    .drawer-head h2 {
+      font-family: var(--font-chalk);
+      font-size: 2rem;
+      margin: 0;
+    }
+
+    .notes-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--chalk-ink);
+    }
+
+    .notes-list code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--board-surface-alt);
+      border: 1px solid var(--chalk-border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--accent);
+    }
+
+    .script-box {
+      background: var(--board-surface-alt);
+      border: 1px solid var(--chalk-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 13.5px;
+      color: var(--chalk-muted);
+      line-height: 1.6;
+    }
+
+    /* Compare All Matrix */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--chalk-border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--board-surface-alt);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .pro { color: var(--pro-ink); font-weight: 600; }
+    .con { color: var(--con-ink); font-weight: 600; }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .arch-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .step-card:not(:last-child)::after {
+        display: none;
+      }
+      .stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .board-frame { padding: 8px; }
+      .classroom { padding: 14px 14px 190px; }
+      .arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .facts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="board-frame">
+    <main class="classroom">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="eyebrow">BobLabs · Behind-the-Scenes Documentary Class</span>
+          <h1 class="title">How BobLabs Is Really Built</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="audioModeBadge" class="badge badge-tts" title="Plays ./audio/step-N.mp3 if present; falls back to browser speech synthesis">
+            TTS · en-IN
+          </span>
+
+          <div class="theme-switch" role="group" aria-label="Board theme">
+            <button type="button" class="theme-btn active" data-theme-set="green">Green</button>
+            <button type="button" class="theme-btn" data-theme-set="black">Black</button>
+            <button type="button" class="theme-btn" data-theme-set="white">White</button>
+          </div>
+
+          <button type="button" class="btn" id="openNotesBtn">Lesson Notes</button>
+          <button type="button" class="btn btn-accent" id="openCompareBtn">Compare All</button>
+        </div>
+      </header>
+
+      <!-- 6-Step Clickable Architecture Grid -->
+      <section class="flow-wrap" aria-label="6-step architecture flow">
+        <div class="flow-label">
+          <span>Click any board card to jump to that chapter</span>
+          <span>6 Audited Layers · Zero Live App Edits</span>
+        </div>
+        <div class="arch-grid" id="archGrid"></div>
+      </section>
+
+      <!-- Active Chapter Stage -->
+      <section class="stage" aria-live="polite">
+        <article class="panel" id="chapterPanel">
+          <div class="chapter-head">
+            <span class="chapter-tag" id="chapterTag">Chapter 01 of 06</span>
+            <span class="badge badge-mp3" id="chapterRouteBadge">config/site.config.ts</span>
+          </div>
+          <h2 class="chapter-title" id="chapterTitle"></h2>
+          <p class="chapter-lead" id="chapterLead"></p>
+          <div class="facts-grid" id="factsGrid"></div>
+        </article>
+
+        <aside class="panel">
+          <h3 class="diagram-title">Live Architecture Flow</h3>
+          <div class="diagram-flow" id="diagramFlow"></div>
+          <div class="why-box">
+            <strong>Smart Planning Takeaway</strong>
+            <p id="whyText"></p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fixed Audio + Live Subtitles Player -->
+  <div class="player-dock">
+    <div class="player-inner">
+      <div class="subtitle-bar">
+        <span class="sub-pill" id="subLabel">READY</span>
+        <span id="subtitleText">Press Play to start Chapter 1 — plays local MP3 if found, or falls back to Indian English (en-IN) speech synthesis.</span>
+      </div>
+      <div class="player-controls">
+        <div class="ctrl-group">
+          <button type="button" class="dock-btn" id="prevBtn" aria-label="Previous chapter">◀ Prev</button>
+          <button type="button" class="dock-btn dock-btn-play" id="playBtn">▶ Play</button>
+          <button type="button" class="dock-btn" id="nextBtn" aria-label="Next chapter">Next ▶</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar" title="Click to scrub (MP3 mode)">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="time-readout" id="timeReadout">01 / 06</span>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="speedSelect" class="time-readout">Speed</label>
+          <select id="speedSelect" class="speed-select" aria-label="Playback speed">
+            <option value="0.8">0.8×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.2">1.2×</option>
+            <option value="1.5">1.5×</option>
+            <option value="1.75">1.75×</option>
+            <option value="2">2.0×</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lesson Notes Drawer -->
+  <div class="overlay" id="notesOverlay" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+      <div class="drawer-head">
+        <h2 id="notesTitle">Lesson Notes</h2>
+        <button type="button" class="btn" id="closeNotesBtn">Close ✕</button>
+      </div>
+      <div>
+        <span class="chapter-tag" id="notesChapterTag"></span>
+        <ul class="notes-list" id="notesList" style="margin-top: 12px;"></ul>
+      </div>
+      <div>
+        <div class="fact-label" style="margin-bottom: 6px;">Full Chapter Narration Script</div>
+        <div class="script-box" id="notesScript"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare All Matrix Modal -->
+  <div class="overlay modal-wrap" id="compareOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+      <div class="drawer-head">
+        <h2 id="compareTitle">Compare All: BobLabs Stack vs. Alternatives</h2>
+        <button type="button" class="btn" id="closeCompareBtn">Close ✕</button>
+      </div>
+      <p style="margin: 12px 0 0; font-size: 13.5px; color: var(--chalk-muted);">
+        Honest engineering trade-offs across all 6 layers audited directly from the BobLabs repository.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>BobLabs Choice</th>
+              <th>Key Alternative</th>
+              <th>Why BobLabs Won / Honest Trade-off</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      {
+        id: 1,
+        audio: "./audio/step-1.mp3",
+        short: "Planning",
+        mini: "Config-first scope & positioning",
+        badge: "config/*.config.ts",
+        title: "Planning & Positioning",
+        lead: "Before a single UI screen was coded, BobLabs locked every brand promise, route rule, and privacy boundary inside typed config modules.",
+        facts: [
+          { label: "Single Source of Truth", val: "<code>config/site.config.ts</code> centralizes nav, founder contacts, feature flags, SEO, and approved demo URLs." },
+          { label: "Theme & Copy Config", val: "<code>config/themes.config.ts</code> defines 5 swappable palettes; <code>config/why-bob.config.ts</code> holds public positioning." },
+          { label: "Route Hygiene", val: "<code>next.config.ts</code> permanently redirects <code>/why-us</code> → <code>/why-bob</code> so old links never 404." },
+          { label: "Commercial Guardrail", val: "Zero public rate cards — every engagement is custom-scoped, and private client repos stay strictly off public links." }
+        ],
+        diagram: [
+          { title: "Typed Config Modules", sub: "site / themes / why-bob.config.ts" },
+          { title: "Positioning Guardrails", sub: "No public pricing · Custom-scoped briefs" },
+          { title: "SEO & Redirect Layer", sub: "app/sitemap.ts + /why-us → /why-bob" }
+        ],
+        why: "Config-first planning means you can rebrand, change CTA copy, or swap the default theme in minutes without hunting through React components.",
+        notes: [
+          "Audit confirmed <code>boblabs</code> v0.1.0 is structured cleanly around typed config modules under <code>config/</code>.",
+          "<code>config/site.config.ts</code> exposes feature flags (<code>analytics</code>, <code>semanticEmbeddings</code>, <code>themeToggle</code>, <code>atticSearch</code>) so capabilities toggle via env vars.",
+          "Approved public showcase URLs include <code>boblabs-flame.vercel.app</code>, <code>cleardeed-chennai.vercel.app</code>, <code>scholara-x-g61v.vercel.app</code>, and public repo <code>uber-fare-mcp</code>."
+        ],
+        script: "Welcome behind the scenes of BobLabs — an Applied AI Systems and Document Intelligence Studio built by Ram Bob in Chennai. Before a single React component or API route was written, the project started with disciplined planning. Instead of scattering brand copy, links, and theme settings across dozens of files, everything lives inside dedicated config modules: config/site.config.ts, config/themes.config.ts, and config/why-bob.config.ts. That single source of truth enforces strict positioning rules: every engagement is custom-scoped with zero public rate cards, private client repositories stay private, and older routes like /why-us permanently redirect to /why-bob inside next.config.ts. The goal was clear from day one — deployed software, not slide decks."
+      },
+      {
+        id: 2,
+        audio: "./audio/step-2.mp3",
+        short: "Frontend",
+        mini: "Next.js 15 + React 19 + Tailwind v4",
+        badge: "app/ + components/",
+        title: "Frontend & UI Architecture",
+        lead: "A fast, modular Next.js App Router frontend with 5 switchable CSS-variable themes and zero bloated UI frameworks.",
+        facts: [
+          { label: "Core Framework", val: "<code>next ^15.3.0</code>, <code>react ^19.1.0</code>, <code>typescript ^5.8.3</code>, and <code>tailwindcss ^4.1.8</code>." },
+          { label: "UI & Interaction", val: "<code>@radix-ui/react-dialog</code>, <code>react-slot</code>, <code>lucide-react</code>, <code>motion</code>, <code>cmdk</code>, and <code>minisearch</code>." },
+          { label: "Verified App Routes", val: "<code>/</code>, <code>/why-bob</code>, <code>/attic</code>, <code>/updates</code>, <code>/pitch</code>, <code>/styleguide</code>, and <code>/projects/[slug]</code>." },
+          { label: "Design System", val: "Active theme: <code>architectural-slate-cobalt</code> (Space Grotesk + Inter + JetBrains Mono), plus 4 dark alternates." }
+        ],
+        diagram: [
+          { title: "ProblemDiagnosticHero", sub: "Plain-English input → /api/diagnose" },
+          { title: "HowItWorksSection", sub: "3 simple steps + 6-layer toggle" },
+          { title: "SelectedWorkSection", sub: "Before/After cards + Blueprint modal" }
+        ],
+        why: "Pairing Tailwind v4 with Radix primitives and CSS variables keeps bundle size lean and accessibility solid without locking into an opinionated theme library.",
+        notes: [
+          "<code>SelectedWorkSection.tsx</code> gives non-technical buyers an instant Before/After story while offering technical reviewers a Blueprint tab.",
+          "Client-side search runs in-memory via <code>minisearch</code> — fast, free, and zero external search bill.",
+          "<code>themeToCssVars()</code> in <code>config/themes.config.ts</code> maps every color and font token onto CSS custom properties."
+        ],
+        script: "Step two is the storefront and interactive workspace. BobLabs runs on Next.js 15.3 with React 19.1, TypeScript 5.8, and Tailwind CSS v4. Instead of heavy component suites, it composes lightweight primitives from Radix UI Dialog and Slot, Lucide icons, Motion animations, cmdk command menus, and minisearch for instant client-side search. Its signature trick is a five-theme CSS-variable engine in config/themes.config.ts, led by Architectural Slate and Cobalt — allowing the entire site and font pairing to switch cleanly without editing individual UI components. Every real route serves a focused job: the Problem Diagnostic hero on slash, proof and deliverables on /why-bob, /attic, /updates, /pitch, /styleguide, dynamic case studies under /projects/[slug], and an auto-generated sitemap.ts."
+      },
+      {
+        id: 3,
+        audio: "./audio/step-3.mp3",
+        short: "Backend",
+        mini: "App Router API + Gemini fallback",
+        badge: "app/api/*/route.ts",
+        title: "Backend & AI API Routes",
+        lead: "Colocated serverless routes validate inputs with Zod, call Gemini with live search grounding, and degrade gracefully on 404/429 errors.",
+        facts: [
+          { label: "POST /api/diagnose", val: "Calls <code>gemini-2.5-flash</code> with <code>google_search</code> tool grounding and returns a structured 3-step fix." },
+          { label: "Resilience Fallback", val: "On HTTP <code>404</code> or <code>429</code>, retries automatically with <code>gemini-3.5-flash-lite</code> (without search on 429)." },
+          { label: "Privacy Boundary", val: "Parses JSON strictly with <code>Zod</code> and strips all grounding metadata before sending the response." },
+          { label: "/api/briefs Auth", val: "Public <code>POST</code> upsert; admin <code>GET</code>/<code>PATCH</code> protected with <code>timingSafeEqual</code> on <code>x-control-key</code>." }
+        ],
+        diagram: [
+          { title: "Client Request + Zod", sub: "Min 3 / Max 2000 chars validation" },
+          { title: "Gemini 2.5 Flash", sub: "Google Search grounding → 404/429 fallback" },
+          { title: "Clean JSON Response", sub: "BL-KW1-KW2-NNN ref ID · Zero leak" }
+        ],
+        why: "Using constant-time key comparison (timingSafeEqual) and explicitly constructing the outbound JSON object stops both timing attacks and accidental metadata leaks.",
+        notes: [
+          "<code>generateRefId()</code> removes stop words and builds readable IDs like <code>BL-INVOICE-RECEIPT-482</code> using <code>node:crypto</code> <code>randomInt</code>.",
+          "<code>extractJsonObject()</code> handles fenced markdown or raw JSON gracefully before passing through <code>ModelOutputSchema.parse()</code>.",
+          "Heavy OCR/PDF processing for sibling projects (ClearDeed, Haulix) is cleanly offloaded to Python/FastAPI on Render."
+        ],
+        script: "Step three is where plain-English problems turn into structured action plans. Rather than spinning up a separate microservice for the portfolio site, BobLabs uses Next.js App Router API routes right beside the frontend. The first endpoint, POST /api/diagnose, validates user input with Zod, generates a readable reference code like BL-INVOICE-RECEIPT-482, and calls the Google Gemini REST API using gemini-2.5-flash with live Google Search grounding. If the primary model returns a 404 or hits a 429 rate limit, it gracefully falls back to gemini-3.5-flash-lite. Before replying, it parses strict JSON with Zod and strips all grounding metadata so internal search queries never leak to the browser. The second endpoint, /api/briefs, handles saving and managing client briefs with a constant-time timingSafeEqual check on the x-control-key header."
+      },
+      {
+        id: 4,
+        audio: "./audio/step-4.mp3",
+        short: "Database",
+        mini: "Supabase Postgres + MDX content",
+        badge: "Supabase · MDX",
+        title: "Database, Content & Storage",
+        lead: "Pragmatic persistence: Supabase PostgreSQL for client briefs, file-based MDX for editorial pages, and specialized DBs only where the domain earns them.",
+        facts: [
+          { label: "Supabase Client", val: "<code>@supabase/supabase-js ^2.121.0</code> initialized server-side with <code>SUPABASE_SERVICE_ROLE_KEY</code>." },
+          { label: "Idempotent Writes", val: "<code>client_briefs</code> table uses <code>upsert(..., { onConflict: 'ref_id' })</code> so retries never duplicate rows." },
+          { label: "Content Pipeline", val: "<code>gray-matter</code> + <code>next-mdx-remote</code> keep case studies and updates in version-controlled Markdown." },
+          { label: "Portfolio Data Tier", val: "Scholara X adds Row-Level Security (RLS); Chennai Cadastral pairs PostGIS geometry with Neo4j lineage." }
+        ],
+        diagram: [
+          { title: "MDX + Frontmatter", sub: "Git-tracked case studies & updates" },
+          { title: "Server-Only Supabase", sub: "persistSession: false · autoRefreshToken: false" },
+          { title: "Domain Extensions", sub: "RLS (Scholara X) · PostGIS + Neo4j" }
+        ],
+        why: "Disabling session persistence on the admin client and upserting by natural ref_id prevents subtle serverless state bugs and duplicate leads.",
+        notes: [
+          "<code>getSupabaseAdmin()</code> fails safely with HTTP 500 JSON when env vars are missing — never silently falling back to a hardcoded URL.",
+          "<code>PATCH /api/briefs</code> requires at least one of <code>status</code> or <code>notes</code> via Zod <code>.refine()</code>.",
+          "Keeping editorial content in MDX avoids paying for or maintaining a separate headless CMS."
+        ],
+        script: "Step four handles persistence and knowledge. Client diagnostic briefs flow into Supabase PostgreSQL through @supabase/supabase-js using a server-only service role key with persistSession set to false. Inserts use upsert on ref_id conflict, so clicking Save Brief twice never creates duplicate rows. Editorial pages and project write-ups stay lightweight with gray-matter and next-mdx-remote, avoiding an unnecessary headless CMS. Across the wider BobLabs portfolio, the same pragmatic storage mindset scales up: Row-Level Security protects student progress in Scholara X, while the Chennai Cadastral Survey Pipeline pairs PostgreSQL and PostGIS spatial geometries with Neo4j lineage graphs."
+      },
+      {
+        id: 5,
+        audio: "./audio/step-5.mp3",
+        short: "Hosting",
+        mini: "Vercel + Render + CI + Free Docs",
+        badge: "Vercel · R2 / Pages",
+        title: "Hosting, Security & Deploy",
+        lead: "Zero-ops hosting tuned to workload: Vercel for Next.js web apps, Render for Python/FastAPI workers, and free static storage for docs.",
+        facts: [
+          { label: "Web Hosting", val: "Vercel serves <code>boblabs-flame.vercel.app</code>, <code>cleardeed-chennai.vercel.app</code>, and <code>scholara-x-g61v.vercel.app</code>." },
+          { label: "Python Compute", val: "Heavy OCR and Pydantic extraction pipelines (e.g. ClearDeed) run cleanly on Render." },
+          { label: "Quality & Analytics", val: "ESLint + <code>tsc --noEmit</code>; Playwright E2E on GitHub Actions (Scholara X); opt-in Umami analytics." },
+          { label: "Docs Class Hosting", val: "Static <code>docs-class/</code> folder deploys free on Cloudflare R2 or GitHub Pages with zero backend." }
+        ],
+        diagram: [
+          { title: "Git Push & CI Checks", sub: "lint + typecheck + Playwright (sibling apps)" },
+          { title: "Vercel Edge & APIs", sub: "Next.js storefront + serverless routes" },
+          { title: "Render + R2 Static", sub: "FastAPI OCR workers · Free docs hosting" }
+        ],
+        why: "Splitting lightweight web/API routes onto Vercel and heavy PDF/OCR workers onto Render prevents serverless timeouts without paying for idle VMs.",
+        notes: [
+          "Analytics in <code>siteConfig.features.analytics</code> stay off unless <code>NEXT_PUBLIC_UMAMI_WEBSITE_ID</code> is explicitly configured.",
+          "Every cloud account, database, and API key stays directly in the owner's account — zero vendor lock-in.",
+          "Static classroom assets like this HTML file require zero compute and stay online on demand."
+        ],
+        script: "Step five takes BobLabs from laptop to live internet. The Next.js frontend and serverless API routes deploy directly on Vercel — powering boblabs-flame.vercel.app alongside live demos for ClearDeed and Scholara X. Where heavy Python and FastAPI document-extraction pipelines are needed, services run separately on Render so compute stays isolated. Quality checks combine ESLint, TypeScript tsc --noEmit, and in sibling builds like Scholara X, Playwright end-to-end tests inside GitHub Actions. Privacy-friendly Umami analytics stay strictly opt-in behind an environment variable. And this documentary class itself is static HTML, ready to host at zero cost on Cloudflare R2 or GitHub Pages."
+      },
+      {
+        id: 6,
+        audio: "./audio/step-6.mp3",
+        short: "Takeaways",
+        mini: "Audit-grade guardrails & simplicity",
+        badge: "Architecture Lessons",
+        title: "Smart Planning Takeaways",
+        lead: "Four repeatable engineering rules extracted directly from BobLabs — designed for solo builders and small teams shipping production AI.",
+        facts: [
+          { label: "1. Deterministic Rails", val: "LLMs extract and propose; Zod, Pydantic, SQL rules, and human review decide what commits." },
+          { label: "2. Defensive Defaults", val: "Server-only secrets, <code>timingSafeEqual</code> admin auth, and explicit outbound JSON shaping." },
+          { label: "3. Graceful Fallbacks", val: "Primary model fails with <code>404</code> or <code>429</code>? Step down cleanly to a backup model — never crash." },
+          { label: "4. Right-Sized Infra", val: "Next.js routes + Supabase + MDX beat premature microservices or Kubernetes every time." }
+        ],
+        diagram: [
+          { title: "LLMs Propose", sub: "Structured JSON / OCR drafts" },
+          { title: "Rules Verify", sub: "Zod · Pydantic · SQL · Human gate" },
+          { title: "Ship & Own", sub: "Clean IP · Zero lock-in · Low burn" }
+        ],
+        why: "The fastest way to avoid 'pilot purgatory' is to ship small vertical slices with honest guardrails and zero unnecessary moving parts.",
+        notes: [
+          "Every architectural decision in BobLabs traces back to one question: does this reduce failure risk or speed up delivery for real users?",
+          "Even this documentary player follows the same rule: MP3 studio audio when present, automatic browser <code>en-IN</code> speech synthesis fallback when absent.",
+          "Before pitching a complex stack, ask if one Next.js app + one Postgres database already solves 95% of the workflow."
+        ],
+        script: "Let's close with the big architectural takeaways you can reuse on any AI project. First, let LLMs extract and propose, while deterministic code — Zod schemas, Pydantic models, SQL rules, and human review — decides what actually saves. Second, keep every secret server-side and compare admin keys in constant time to block timing attacks. Third, always design a graceful fallback path — just like /api/diagnose stepping down from gemini-2.5-flash to gemini-3.5-flash-lite on 404 or 429. Fourth, build only the infrastructure your stage demands: Next.js routes plus Supabase beat a premature Kubernetes cluster every time. Plan smart, ship clean, and keep full ownership of every line you deploy."
+      }
+    ];
+
+    const COMPARE_ROWS = [
+      {
+        layer: "Planning & Config",
+        choice: "Typed TS configs (site, themes, why-bob) + redirects in next.config.ts",
+        alt: "Hardcoded JSX copy or Headless CMS (Contentful / Sanity)",
+        verdict: "<span class='pro'>Pro:</span> Instant edits, type safety, $0 cost.<br><span class='con'>Con:</span> Non-devs need a PR or config edit to change copy."
+      },
+      {
+        layer: "Frontend UI",
+        choice: "Next.js 15.3 + React 19 + Tailwind v4 + Radix + minisearch",
+        alt: "Heavy component suite (MUI / AntD) or pure Vite SPA",
+        verdict: "<span class='pro'>Pro:</span> Great SEO, lean bundle, full CSS-variable theming.<br><span class='con'>Con:</span> App Router server/client boundaries require discipline."
+      },
+      {
+        layer: "Backend & AI",
+        choice: "Next.js API routes + Zod + Gemini REST (with 404/429 fallback)",
+        alt: "Always-on Express/FastAPI server or heavy AI SDK abstractions",
+        verdict: "<span class='pro'>Pro:</span> Zero extra server to babysit; transparent fetch calls.<br><span class='con'>Con:</span> Long OCR jobs must still move to Render/FastAPI."
+      },
+      {
+        layer: "Database & Content",
+        choice: "Supabase Postgres (server-only upsert) + MDX files",
+        alt: "Self-hosted Postgres + Prisma + separate S3/CMS",
+        verdict: "<span class='pro'>Pro:</span> Managed Postgres, RLS ready, Git-tracked articles.<br><span class='con'>Con:</span> Cold/free-tier pause limits if unused for weeks."
+      },
+      {
+        layer: "Hosting & Docs",
+        choice: "Vercel (web/APIs) + Render (Python) + R2 / GitHub Pages (docs)",
+        alt: "AWS ECS / Kubernetes / single VPS",
+        verdict: "<span class='pro'>Pro:</span> Near-zero ops overhead and free static doc hosting.<br><span class='con'>Con:</span> Less raw kernel/networking control than a VPS."
+      },
+      {
+        layer: "Verification & Auth",
+        choice: "ESLint + tsc + Playwright E2E + timingSafeEqual header key",
+        alt: "Manual testing or full OAuth suite for a 1-owner console",
+        verdict: "<span class='pro'>Pro:</span> Fast, zero bloat, safe against timing leaks.<br><span class='con'>Con:</span> Shared key is only suited for single-owner admin use."
+      }
+    ];
+
+    // State
+    let currentIndex = 0;
+    let isPlaying = false;
+    let speed = 1;
+    let audioEl = new Audio();
+    let mode = "checking"; // "mp3" | "tts"
+    let mp3Availability = new Map(); // index -> boolean
+    let ttsTimer = null;
+    let ttsStartTime = 0;
+    let ttsEstDuration = 35;
+
+    // DOM Refs
+    const archGrid = document.getElementById("archGrid");
+    const chapterTag = document.getElementById("chapterTag");
+    const chapterRouteBadge = document.getElementById("chapterRouteBadge");
+    const chapterTitle = document.getElementById("chapterTitle");
+    const chapterLead = document.getElementById("chapterLead");
+    const factsGrid = document.getElementById("factsGrid");
+    const diagramFlow = document.getElementById("diagramFlow");
+    const whyText = document.getElementById("whyText");
+    const audioModeBadge = document.getElementById("audioModeBadge");
+    const subLabel = document.getElementById("subLabel");
+    const subtitleText = document.getElementById("subtitleText");
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+    const timeReadout = document.getElementById("timeReadout");
+    const speedSelect = document.getElementById("speedSelect");
+
+    // Drawers
+    const notesOverlay = document.getElementById("notesOverlay");
+    const compareOverlay = document.getElementById("compareOverlay");
+    const notesChapterTag = document.getElementById("notesChapterTag");
+    const notesList = document.getElementById("notesList");
+    const notesScript = document.getElementById("notesScript");
+
+    function setBoardTheme(name) {
+      document.documentElement.setAttribute("data-board", name);
+      try { localStorage.setItem("boblabs-class-board", name); } catch {}
+      document.querySelectorAll("[data-theme-set]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeSet === name);
+      });
+    }
+
+    function pickIndianEnglishVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const femaleHint = /neerja|heera|veena|priya|kavya|aditi|raveena|female|zira|aria|sonia/i;
+      const enIn = voices.filter(v => /^en[-_]IN/i.test(v.lang));
+      if (enIn.length) {
+        return enIn.find(v => femaleHint.test(v.name)) || enIn[0];
+      }
+      const enGb = voices.filter(v => /^en[-_]GB/i.test(v.lang));
+      if (enGb.length) {
+        return enGb.find(v => femaleHint.test(v.name)) || enGb[0];
+      }
+      const enAny = voices.filter(v => /^en/i.test(v.lang));
+      return enAny.find(v => femaleHint.test(v.name)) || enAny[0] || voices[0] || null;
+    }
+
+    function splitSentences(text) {
+      return text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+    }
+
+    function setBadge(type) {
+      if (type === "mp3") {
+        audioModeBadge.className = "badge badge-mp3";
+        audioModeBadge.textContent = "MP3 · Local Audio";
+      } else {
+        audioModeBadge.className = "badge badge-tts";
+        audioModeBadge.textContent = "TTS · en-IN Fallback";
+      }
+    }
+
+    function renderGrid() {
+      archGrid.innerHTML = CHAPTERS.map((ch, idx) => `
+        <button type="button" class="step-card ${idx === currentIndex ? "active" : ""}" data-step="${idx}">
+          <div class="step-num">
+            <span>STEP 0${ch.id}</span>
+            <span>${idx === currentIndex ? "●" : ""}</span>
+          </div>
+          <div class="step-name">${ch.short}</div>
+          <div class="step-mini">${ch.mini}</div>
+        </button>
+      `).join("");
+
+      archGrid.querySelectorAll("[data-step]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.dataset.step);
+          goToStep(target, isPlaying);
+        });
+      });
+    }
+
+    function renderChapter() {
+      const ch = CHAPTERS[currentIndex];
+      chapterTag.textContent = `Chapter 0${ch.id} of 0${CHAPTERS.length}`;
+      chapterRouteBadge.textContent = ch.badge;
+      chapterTitle.textContent = ch.title;
+      chapterLead.textContent = ch.lead;
+
+      factsGrid.innerHTML = ch.facts.map(f => `
+        <div class="fact-box">
+          <div class="fact-label">${f.label}</div>
+          <p class="fact-val">${f.val}</p>
+        </div>
+      `).join("");
+
+      diagramFlow.innerHTML = ch.diagram.map((node, i) => `
+        <div class="diag-node">
+          <div>
+            <strong>${node.title}</strong>
+            <span>${node.sub}</span>
+          </div>
+          <span style="color: var(--accent); font-weight: 700;">0${i + 1}</span>
+        </div>
+        ${i < ch.diagram.length - 1 ? '<div class="diag-arrow">⬇</div>' : ""}
+      `).join("");
+
+      whyText.textContent = ch.why;
+
+      // Update Notes Drawer
+      notesChapterTag.textContent = `STEP 0${ch.id} · ${ch.title}`;
+      notesList.innerHTML = ch.notes.map(n => `<li>${n}</li>`).join("");
+      notesScript.textContent = ch.script;
+
+      // Update Nav Buttons
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === CHAPTERS.length - 1;
+      timeReadout.textContent = `0${ch.id} / 0${CHAPTERS.length}`;
+
+      if (!isPlaying) {
+        progressFill.style.width = "0%";
+        subLabel.textContent = `CH 0${ch.id}`;
+        subtitleText.textContent = splitSentences(ch.script)[0];
+      }
+
+      renderGrid();
+    }
+
+    function stopAllAudio() {
+      audioEl.pause();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (ttsTimer) {
+        clearInterval(ttsTimer);
+        ttsTimer = null;
+      }
+    }
+
+    function probeMp3(index) {
+      return new Promise(resolve => {
+        if (mp3Availability.has(index)) {
+          resolve(mp3Availability.get(index));
+          return;
+        }
+        const testAudio = new Audio();
+        testAudio.preload = "metadata";
+        const done = (ok) => {
+          mp3Availability.set(index, ok);
+          testAudio.src = "";
+          resolve(ok);
+        };
+        const timer = setTimeout(() => done(false), 1200);
+        testAudio.addEventListener("loadedmetadata", () => {
+          clearTimeout(timer);
+          done(true);
+        }, { once: true });
+        testAudio.addEventListener("error", () => {
+          clearTimeout(timer);
+          done(false);
+        }, { once: true });
+        testAudio.src = CHAPTERS[index].audio;
+      });
+    }
+
+    function playTtsChapter(index) {
+      const ch = CHAPTERS[index];
+      mode = "tts";
+      setBadge("tts");
+
+      if (!("speechSynthesis" in window)) {
+        subLabel.textContent = "SCRIPT";
+        subtitleText.textContent = "Speech synthesis unavailable in this browser. Open Lesson Notes to read along.";
+        isPlaying = false;
+        playBtn.textContent = "▶ Play";
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const sentences = splitSentences(ch.script);
+      const utter = new SpeechSynthesisUtterance(ch.script);
+      const chosenVoice = pickIndianEnglishVoice();
+      if (chosenVoice) {
+        utter.voice = chosenVoice;
+        utter.lang = chosenVoice.lang;
+      } else {
+        utter.lang = "en-IN";
+      }
+      utter.rate = speed;
+      utter.pitch = 1.0;
+
+      const words = ch.script.split(/\s+/).length;
+      ttsEstDuration = Math.max(8, (words / (2.45 * speed)));
+      ttsStartTime = Date.now();
+
+      subLabel.textContent = `TTS · CH 0${ch.id}`;
+      subtitleText.textContent = sentences[0];
+
+      utter.onboundary = (event) => {
+        if (typeof event.charIndex === "number") {
+          const upto = ch.script.slice(0, event.charIndex + 1);
+          const idx = Math.min(sentences.length - 1, Math.max(0, (upto.match(/[.!?]+/g) || []).length));
+          subtitleText.textContent = sentences[idx];
+        }
+      };
+
+      utter.onend = () => {
+        clearInterval(ttsTimer);
+        ttsTimer = null;
+        if (isPlaying) {
+          progressFill.style.width = "100%";
+          if (currentIndex < CHAPTERS.length - 1) {
+            goToStep(currentIndex + 1, true);
+          } else {
+            isPlaying = false;
+            playBtn.textContent = "▶ Play";
+            subLabel.textContent = "DONE";
+            subtitleText.textContent = "Class complete! Click any step card to revisit, or open Compare All.";
+          }
+        }
+      };
+
+      utter.onerror = () => {
+        clearInterval(ttsTimer);
+        ttsTimer = null;
+        isPlaying = false;
+        playBtn.textContent = "▶ Play";
+      };
+
+      if (ttsTimer) clearInterval(ttsTimer);
+      ttsTimer = setInterval(() => {
+        const elapsed = (Date.now() - ttsStartTime) / 1000;
+        const pct = Math.min(99, (elapsed / ttsEstDuration) * 100);
+        progressFill.style.width = `${pct}%`;
+        // Smooth sentence estimation fallback if browser skips onboundary
+        const approxIdx = Math.min(sentences.length - 1, Math.floor((pct / 100) * sentences.length));
+        if (sentences[approxIdx]) {
+          subtitleText.textContent = sentences[approxIdx];
+        }
+      }, 250);
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playMp3Chapter(index) {
+      const ch = CHAPTERS[index];
+      const sentences = splitSentences(ch.script);
+      mode = "mp3";
+      setBadge("mp3");
+      audioEl.src = ch.audio;
+      audioEl.playbackRate = speed;
+      subLabel.textContent = `MP3 · CH 0${ch.id}`;
+      subtitleText.textContent = sentences[0];
+
+      audioEl.play().catch(() => {
+        mp3Availability.set(index, false);
+        playTtsChapter(index);
+      });
+    }
+
+    async function startPlayback() {
+      isPlaying = true;
+      playBtn.textContent = "⏸ Pause";
+      stopAllAudio();
+      const hasMp3 = await probeMp3(currentIndex);
+      if (!isPlaying) return;
+      if (hasMp3) {
+        playMp3Chapter(currentIndex);
+      } else {
+        playTtsChapter(currentIndex);
+      }
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      playBtn.textContent = "▶ Play";
+      stopAllAudio();
+      subLabel.textContent = "PAUSED";
+    }
+
+    function goToStep(index, autoPlay) {
+      stopAllAudio();
+      currentIndex = Math.max(0, Math.min(CHAPTERS.length - 1, index));
+      renderChapter();
+      if (autoPlay) {
+        startPlayback();
+      } else {
+        isPlaying = false;
+        playBtn.textContent = "▶ Play";
+      }
+    }
+
+    // Audio Events for MP3 mode
+    audioEl.addEventListener("timeupdate", () => {
+      if (mode !== "mp3" || !audioEl.duration) return;
+      const pct = (audioEl.currentTime / audioEl.duration) * 100;
+      progressFill.style.width = `${pct}%`;
+      const sentences = splitSentences(CHAPTERS[currentIndex].script);
+      const idx = Math.min(sentences.length - 1, Math.floor((pct / 100) * sentences.length));
+      subtitleText.textContent = sentences[idx];
+    });
+
+    audioEl.addEventListener("ended", () => {
+      if (mode !== "mp3") return;
+      progressFill.style.width = "100%";
+      if (currentIndex < CHAPTERS.length - 1) {
+        goToStep(currentIndex + 1, true);
+      } else {
+        isPlaying = false;
+        playBtn.textContent = "▶ Play";
+        subLabel.textContent = "DONE";
+        subtitleText.textContent = "Class complete! Click any step card to revisit, or open Compare All.";
+      }
+    });
+
+    audioEl.addEventListener("error", () => {
+      if (mode === "mp3" && isPlaying) {
+        mp3Availability.set(currentIndex, false);
+        playTtsChapter(currentIndex);
+      }
+    });
+
+    // Wire Controls
+    playBtn.addEventListener("click", () => (isPlaying ? pausePlayback() : startPlayback()));
+    prevBtn.addEventListener("click", () => goToStep(currentIndex - 1, isPlaying));
+    nextBtn.addEventListener("click", () => goToStep(currentIndex + 1, isPlaying));
+
+    speedSelect.addEventListener("change", () => {
+      speed = Number(speedSelect.value);
+      audioEl.playbackRate = speed;
+      if (isPlaying && mode === "tts") {
+        playTtsChapter(currentIndex);
+      }
+    });
+
+    progressBar.addEventListener("click", (e) => {
+      if (mode !== "mp3" || !audioEl.duration) return;
+      const rect = progressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audioEl.currentTime = ratio * audioEl.duration;
+    });
+
+    // Theme Switcher
+    document.querySelectorAll("[data-theme-set]").forEach(btn => {
+      btn.addEventListener("click", () => setBoardTheme(btn.dataset.themeSet));
+    });
+
+    // Drawers & Modals
+    document.getElementById("openNotesBtn").addEventListener("click", () => {
+      notesOverlay.classList.add("open");
+      notesOverlay.setAttribute("aria-hidden", "false");
+    });
+    document.getElementById("closeNotesBtn").addEventListener("click", () => {
+      notesOverlay.classList.remove("open");
+      notesOverlay.setAttribute("aria-hidden", "true");
+    });
+    notesOverlay.addEventListener("click", (e) => {
+      if (e.target === notesOverlay) {
+        notesOverlay.classList.remove("open");
+        notesOverlay.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    document.getElementById("openCompareBtn").addEventListener("click", () => {
+      compareOverlay.classList.add("open");
+      compareOverlay.setAttribute("aria-hidden", "false");
+    });
+    document.getElementById("closeCompareBtn").addEventListener("click", () => {
+      compareOverlay.classList.remove("open");
+      compareOverlay.setAttribute("aria-hidden", "true");
+    });
+    compareOverlay.addEventListener("click", (e) => {
+      if (e.target === compareOverlay) {
+        compareOverlay.classList.remove("open");
+        compareOverlay.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        notesOverlay.classList.remove("open");
+        compareOverlay.classList.remove("open");
+      } else if (e.key === "ArrowRight" && !notesOverlay.classList.contains("open") && !compareOverlay.classList.contains("open")) {
+        if (currentIndex < CHAPTERS.length - 1) goToStep(currentIndex + 1, isPlaying);
+      } else if (e.key === "ArrowLeft" && !notesOverlay.classList.contains("open") && !compareOverlay.classList.contains("open")) {
+        if (currentIndex > 0) goToStep(currentIndex - 1, isPlaying);
+      }
+    });
+
+    // Populate Compare All Table
+    document.getElementById("compareBody").innerHTML = COMPARE_ROWS.map(r => `
+      <tr>
+        <td><strong>${r.layer}</strong></td>
+        <td>${r.choice}</td>
+        <td>${r.alt}</td>
+        <td>${r.verdict}</td>
+      </tr>
+    `).join("");
+
+    // Init
+    try {
+      const saved = localStorage.getItem("boblabs-class-board");
+      if (saved === "green" || saved === "black" || saved === "white") {
+        setBoardTheme(saved);
+      }
+    } catch {}
+
+    renderChapter();
+    probeMp3(0).then(ok => setBadge(ok ? "mp3" : "tts"));
+  </script>
+</body>
+</html>
